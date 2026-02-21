@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "fe/package.json",
+      "use": "@vercel/next"
+    },
+    {
+      "src": "be/api/index.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/be/api/index.js"
+    }
+  ]
+}

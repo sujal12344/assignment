@@ -1,44 +1,11 @@
-import cors from "cors";
 import "dotenv/config";
-import express from "express";
 
 import { prisma } from "./config/prisma.js";
-import { errorHandler, notFound } from "./middleware/errorHandler.js";
-import authRoutes from "./routes/authRoutes.js";
-import noteRoutes from "./routes/noteRoutes.js";
-import profileRoutes from "./routes/profileRoutes.js";
+import app from "./app.js";
 
-const app = express();
 const PORT = process.env.PORT || 5000;
 
-// ─── Middleware ───────────────────────────────────────────────────────────────
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  }),
-);
-
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true }));
-
-// ─── Health check ─────────────────────────────────────────────────────────────
-app.get("/health", (req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString() });
-});
-
-// ─── API Routes ───────────────────────────────────────────────────────────────
-app.use("/api/auth", authRoutes);
-app.use("/api/profile", profileRoutes);
-app.use("/api/notes", noteRoutes);
-
-// ─── Error Handling ───────────────────────────────────────────────────────────
-app.use(notFound);
-app.use(errorHandler);
-
-// ─── Start Server ─────────────────────────────────────────────────────────────
+// ─── Start Server (local dev only) ────────────────────────────────────────────
 const startServer = async () => {
   try {
     await prisma.$connect();
